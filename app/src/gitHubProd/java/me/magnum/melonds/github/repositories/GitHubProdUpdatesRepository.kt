@@ -113,8 +113,9 @@ class GitHubProdUpdatesRepository(private val context: Context, private val api:
     }
 
     private fun getCurrentAppVersion(versionString: String): Version {
-        val parts = versionString.split(' ')
-        return if (parts.size == 1) {
+        // The flavor adds a suffix ("1.0.0 GH"): a name that starts with a number is a final version, whatever follows
+        val parts = versionString.split(' ').filter { it.isNotEmpty() }
+        return if (parts.size == 1 || parts[0].first().isDigit()) {
             val intParts = parts[0].split('.').map { it.toInt() }.ensureMinimumSize(3, 0)
             Version(Version.ReleaseType.FINAL, intParts[0], intParts[1], intParts[2])
         } else {

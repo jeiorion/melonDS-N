@@ -32,8 +32,8 @@ android {
     compileSdk = AppConfig.compileSdkVersion
     ndkVersion = AppConfig.ndkVersion
     defaultConfig {
-        // LAN multiplayer fork: different package so it installs alongside the official melonDS
-        applicationId = "me.magnum.melonds.lan"
+        // melonDS N, an unofficial fork: its own package, so it installs alongside the official melonDS
+        applicationId = "io.github.jeiorion.melondsn"
         minSdk = AppConfig.minSdkVersion
         targetSdk = AppConfig.targetSdkVersion
         versionCode = AppConfig.versionCode
@@ -63,6 +63,12 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
+            externalNativeBuild {
+                cmake {
+                    // -O3 instead of the default RelWithDebInfo (-O2), as the optimized builds that were tested
+                    arguments("-DCMAKE_BUILD_TYPE=Release")
+                }
+            }
         }
         getByName("debug") {
         }

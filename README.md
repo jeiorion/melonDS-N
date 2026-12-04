@@ -1,62 +1,78 @@
-# melonDS Android port
-Android port of [melonDS](https://melonds.kuribo64.net/), a DS and DSi emulator.
+# melonDS N
 
-[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=me.magnum.melonds&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1)[<img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="80">](https://github.com/rafaelvcaetano/melonDS-android/releases/latest)
+**Versión no oficial** de [melonDS para Android](https://github.com/rafaelvcaetano/melonDS-android), el emulador de
+DS y DSi. No tiene relación con los autores de [melonDS](https://melonds.kuribo64.net/) ni de su versión para
+Android: todo el mérito del emulador es suyo. melonDS N solo añade algunas mejoras pensadas para celulares modestos
+y para jugar en línea con un servidor propio.
 
-|Rom List|Dark Theme|Pocket Physics|Layout Editor|
-|---|---|---|---|
-|![Screenshot 1](./.github/images/screenshot_mobile0.png)|![Screenshot 2](./.github/images/screenshot_mobile1.png)|![Screenshot 3](./.github/images/screenshot_mobile2.png)|![Screenshot 4](./.github/images/screenshot_mobile3.png)|
+*Unofficial fork of melonDS for Android, not affiliated with the melonDS authors: performance options for low-end
+phones and support for a self-hosted Nintendo WFC server.*
 
-# Missing Features
-*  Local Multiplayer
-*  DSi SD card support
-*  Customizable button skins
-*  More display filters
+**[Descargar la última versión](https://github.com/jeiorion/melonDS-N/releases/latest)** (el archivo `.apk` de
+*Assets*). Se instala aparte del melonDS oficial: puedes tener los dos.
 
-# Performance
-Performance is solid on 64 bit devices with thread rendering and JIT enabled, and should run at full speed on flagship devices. Performance on older devices, specially
-32 bit devices, is very poor due to the lack of JIT support.
+## Qué añade
 
-# Integration with third-party frontends
-It's possible to launch melonDS from third part frontends. For that, you will need to have the ROMs you want to launch already scanned by melonDS. Then, you can configure your
-third-party frontend with the following configuration:
-*  Package name: `me.magnum.melonds`
-*  Activity name: `me.magnum.melonds.ui.emulator.EmulatorActivity`
-*  Parameters (choose one):
-    * Intent data (preferred) - a URI of the NDS ROM (ZIP and 7z files are supported). Ensure [read permission is granted](https://developer.android.com/reference/android/content/Intent#FLAG_GRANT_READ_URI_PERMISSION)
-    * `uri` (deprecated) - a string with the [SAF](https://developer.android.com/guide/topics/providers/create-document-provider) URI of the NDS ROM (ZIP and 7z files are supported)
-    * `PATH` (deprecated) - a string with the absolute path to the NDS ROM (ZIP and 7z files are supported)
+- **Rendimiento en celulares modestos**
+  - *Frameskip* (salto de fotogramas) para el renderizador por software: apagado, automático o 1 a 3.
+  - *Sincronización de la CPU*: precisa, rápida o muy rápida. Las rápidas sacrifican algo de precisión a cambio
+    de velocidad.
+  - Los hilos del emulador se fijan a los núcleos rápidos del procesador (big.LITTLE).
+- **Servidor WFC propio** (*Ajustes → Sistema → Servidor WFC personalizado*): con la IP de un servidor
+  [WiiLink WFC](https://github.com/WiiLink24/wfc-server) propio, el modo en línea de los juegos de DS se conecta a
+  él. Pensado para [TARO.net](https://github.com/jeiorion/TARO.net), que monta ese servidor en un celular viejo y lo
+  comparte con tus amigos por ZeroTier. Por dentro, el emulador:
+  1. resuelve los nombres de Nintendo (`*.nintendowifi.net`) a esa IP;
+  2. manda las conexiones del puerto 80 al 8080 (Android no deja usar puertos por debajo de 1024 sin root);
+  3. cambia `https://` por `http://` en las direcciones de Nintendo en la memoria del juego, para no necesitar sus
+     certificados. La ROM no se modifica.
+- **Multijugador local por red (experimental)**: emula la conexión inalámbrica local de la DS a través de la red.
+  Funciona en la misma red Wi-Fi; a larga distancia la latencia lo hace poco fiable.
+- **Avisos de actualización**: la app avisa cuando hay una versión nueva en este repositorio.
 
-### Pegasus metadata files
-* [melonds.metadata.txt](./.github/pegasus/melonds.metadata.txt) 
-* [melonds-nightly.metadata.txt](./.github/pegasus/melonds-nightly.metadata.txt) 
+melonDS N no incluye ni ayuda a conseguir juegos, BIOS ni firmware: usa los tuyos.
 
-### Info regarding save files
-When launching ROMs from third-party frontends, if melonDS hasn't scanned that particular ROM previously, it won't be able to create the save file next to the ROM file if the
-option "Save next to ROM file" is enabled in the settings or the save file directory is not set. Instead, melonDS will create a save file in
-`Android/data/me.magnum.melonds/files/saves`
+## Licencia y créditos
 
-# Nightly Builds
+melonDS N es software libre con licencia **GPL-3.0** (ver `LICENSE`), como melonDS y melonDS para Android. Su
+código completo, con todos los cambios, está en este repositorio y en
+[melonDS-N-lib](https://github.com/jeiorion/melonDS-N-lib) (el núcleo del emulador).
 
-To have access to the latest changes, you can install nightly builds that you can find [here](https://github.com/rafaelvcaetano/melonDS-android/releases/tag/nightly-release).
+- [melonDS](https://github.com/melonDS-emu/melonDS): Arisotura y colaboradores.
+- [melonDS para Android](https://github.com/rafaelvcaetano/melonDS-android): Rafael Caetano y colaboradores.
 
-Be aware that these builds can contain more bugs than usual and you may need to clear your app data to get it to work properly after updates.
+## Para desarrolladores
 
-# Building
-To build the project you will need Android SDK, NDK and CMake.
+### Lanzarlo desde otros frontends
 
-## Build steps:
-1.  Clone the project, including submodules with:
-    
-    `git clone --recurse-submodules https://github.com/rafaelvcaetano/melonDS-android.git`
-2.  Install the Android SDK, NDK and CMake
-3.  Build with:
-    1.  Unix: `./gradlew :app:assembleGitHubProdDebug`
-    2.  Windows: `gradlew.bat :app:assembleGitHubProdDebug`
-4.  The generated APK can be found at `app/gitHubProd/debug`
+Hay que tener las ROM ya escaneadas en melonDS N. Configuración:
+*  Paquete: `io.github.jeiorion.melondsn`
+*  Actividad: `me.magnum.melonds.ui.emulator.EmulatorActivity`
+*  Parámetros (uno de estos):
+    * Datos del intent (preferido): una URI de la ROM de NDS (admite ZIP y 7z), con
+      [permiso de lectura concedido](https://developer.android.com/reference/android/content/Intent#FLAG_GRANT_READ_URI_PERMISSION)
+    * `uri` (obsoleto): la URI [SAF](https://developer.android.com/guide/topics/providers/create-document-provider) de la ROM
+    * `PATH` (obsoleto): la ruta absoluta de la ROM
 
-If you want to create a release build, you will need to modify your `local.properties` file to include the following fields:  
-*  `MELONDS_KEYSTORE=<path_to_your_keystore>`
-*  `MELONDS_KEYSTORE_PASSWORD=<keystore_password>`
-*  `MELONDS_KEY_ALIAS=<name_of_your_key_alias>`
-*  `MELONDS_KEY_PASSWORD=<key_alias_password>`
+Si la ROM no se había escaneado antes, el archivo de guardado no puede crearse junto a ella y va a
+`Android/data/io.github.jeiorion.melondsn/files/saves`.
+
+### Compilar
+
+Hacen falta el SDK de Android, el NDK y CMake.
+
+1. Clona el proyecto con sus submódulos:
+
+   `git clone --recurse-submodules https://github.com/jeiorion/melonDS-N.git`
+2. Compila con `./gradlew :app:assembleGitHubProdDebug` (Windows: `gradlew.bat :app:assembleGitHubProdDebug`).
+   El APK queda en `app/build/outputs/apk/gitHubProd/debug`.
+
+Opciones: `-PmelondsAbis=arm64-v8a` compila solo esas arquitecturas y `-PmelondsNativeJobs=2` limita las
+compilaciones nativas en paralelo (para equipos con poca memoria). El tipo de compilación `optimized` es como
+`release` pero firmado con la clave de depuración, para probar sin una clave propia.
+
+Para una compilación `release` hace falta una clave propia en `local.properties`:
+*  `MELONDS_KEYSTORE=<ruta del keystore>`
+*  `MELONDS_KEYSTORE_PASSWORD=<contraseña del keystore>`
+*  `MELONDS_KEY_ALIAS=<alias de la clave>`
+*  `MELONDS_KEY_PASSWORD=<contraseña de la clave>`
