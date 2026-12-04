@@ -1,0 +1,19 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Atajo de Termux:Widget: apaga el servidor WFC, la base de datos y el bloqueo de batería
+echo "Apagando el servidor WFC..."
+
+if pgrep -x wwfc > /dev/null; then
+    # Igual que pulsar Ctrl+C: deja que el servidor se cierre ordenadamente
+    pkill -INT -x wwfc
+    for i in $(seq 1 10); do
+        pgrep -x wwfc > /dev/null || break
+        sleep 1
+    done
+    pkill -KILL -x wwfc 2> /dev/null
+fi
+
+pg_ctl -D "$PREFIX/var/lib/postgresql" stop > /dev/null 2>&1
+termux-wake-unlock 2> /dev/null
+
+echo "Servidor WFC apagado. Esta ventana se cerrará en 3 segundos."
+sleep 3

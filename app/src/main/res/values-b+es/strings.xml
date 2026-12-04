@@ -466,6 +466,8 @@
         <item>Ajustar a la derecha</item>
     </string-array>
 
+    <string name="custom_wfc_server">Servidor WFC personalizado (IP)</string>
+    <string name="custom_wfc_server_summary">Dirección IP de tu propio servidor WFC (por ejemplo, un servidor WiiLink WFC al que llegas por ZeroTier). Las direcciones WFC de Nintendo apuntarán a él y los juegos iniciarán sesión por HTTP. Déjalo vacío para usar internet normal.</string>
     <string name="cpu_sync">Sincronización de CPU</string>
     <string-array name="cpu_sync_options">
         <item>Precisa (recomendada)</item>

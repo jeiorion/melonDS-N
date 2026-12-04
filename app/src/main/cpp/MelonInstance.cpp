@@ -1,4 +1,7 @@
 #include <algorithm>
+#include <arpa/inet.h>
+#include <cstring>
+#include <strings.h>
 #include <ctime>
 #include <chrono>
 #include <EGL/egl.h>
@@ -14,6 +17,7 @@
 #include "GPU3D_OpenGL.h"
 #include "MelonDS.h"
 #include "MelonInstance.h"
+#include "MelonLog.h"
 #include "NDS.h"
 #include "NDSCart.h"
 #include "net/Net_Slirp.h"
@@ -28,6 +32,61 @@ namespace MelonDSAndroid
 {
 
 const int kRewindBufferSize = 1024 * 1024 * 20; // Use 20MB per savestate
+
+// Points the emulated network at the custom WFC server of the configuration, if any
+static void applyCustomWfcServer(const EmulatorConfiguration& configuration)
+{
+    in_addr address {};
+    if (configuration.customWfcServer[0] != '\0' && inet_pton(AF_INET, configuration.customWfcServer, &address) == 1)
+        Net_Slirp::SetWfcServerOverride(ntohl(address.s_addr));
+    else
+        Net_Slirp::SetWfcServerOverride(0);
+}
+
+// Games log into WFC with HTTPS, using certificates that only Nintendo's servers have. With a custom server, the
+// Nintendo WFC URLs in the game's memory ("https://nas.nintendowifi.net/...") are changed to plain HTTP, like the
+// ROM patchers of the WFC replacement services do. Scanning the RAM (instead of the ROM) also covers code that is
+// compressed in the ROM or loaded later from overlays
+static void patchWfcUrls(u8* ram, u32 size)
+{
+    static const char kHttps[] = "https://";
+    static const char kWfcDomain[] = "nintendowifi.net";
+    const size_t httpsLength = sizeof(kHttps) - 1;
+    const size_t domainLength = sizeof(kWfcDomain) - 1;
+
+    u8* end = ram + size;
+    u8* cursor = ram;
+    while (cursor < end)
+    {
+        u8* match = (u8*) memmem(cursor, end - cursor, kHttps, httpsLength);
+        if (!match)
+            break;
+
+        cursor = match + httpsLength;
+
+        // Find the end of the host name and of the string
+        u8* host = match + httpsLength;
+        u8* hostEnd = host;
+        while (hostEnd < end && *hostEnd != '\0' && *hostEnd != '/' && *hostEnd != ':' && hostEnd - host < 128)
+            hostEnd++;
+
+        u8* stringEnd = hostEnd;
+        while (stringEnd < end && *stringEnd != '\0' && stringEnd - match < 256)
+            stringEnd++;
+
+        if (stringEnd >= end || *stringEnd != '\0')
+            continue;
+
+        size_t hostLength = hostEnd - host;
+        if (hostLength < domainLength || strncasecmp((const char*) hostEnd - domainLength, kWfcDomain, domainLength) != 0)
+            continue;
+
+        // "https://host/path" -> "http://host/path": shift the rest of the string one byte to the left
+        memmove(match + 4, match + 5, stringEnd - (match + 5));
+        *(stringEnd - 1) = '\0';
+        LOG_INFO("MelonInstance", "Patched WFC URL to HTTP: %s", (const char*) match);
+    }
+}
 const int kRewindScreenshotSize = 256 * 384 * 4;
 
 MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfiguration> configuration, std::unique_ptr<melonDS::NDSArgs> args, std::shared_ptr<Net> net, std::unique_ptr<ScreenshotRenderer> screenshotRenderer, int consoleType) :
@@ -57,6 +116,7 @@ MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfigurati
     }
 
     nds->SetMaxIterationCycles(configuration->cpuSyncCycles);
+    applyCustomWfcServer(*configuration);
 
     if (configuration->userInternalFirmwareAndBios)
     {
@@ -409,6 +469,9 @@ u32 MelonInstance::runFrame()
         firmwareSave->CheckFlush();
 
     frame++;
+    if (frame % 60 == 0 && Net_Slirp::GetWfcServerOverride() != 0)
+        patchWfcUrls(nds->MainRAM, nds->MainRAMMask + 1);
+
     bool needsRewindCapture = rewindManager.ShouldCaptureState(frame);
     bool needsScreenshot = screenshotRenderer->isScreenshotPending();
 
@@ -592,6 +655,7 @@ void MelonInstance::updateConfiguration(std::shared_ptr<EmulatorConfiguration> n
         nds->SPU.SetInterpolation(static_cast<AudioInterpolation>(newConfiguration->audioSettings.audioInterpolation));
         nds->SPU.SetDegrade10Bit(static_cast<AudioBitDepth>(newConfiguration->audioSettings.audioBitrate));
         nds->SetMaxIterationCycles(newConfiguration->cpuSyncCycles);
+        applyCustomWfcServer(*newConfiguration);
     }
 
     rewindManager.UpdateRewindSettings(newConfiguration->rewindEnabled, newConfiguration->rewindLengthSeconds, newConfiguration->rewindCaptureSpacingSeconds);

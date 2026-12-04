@@ -38,6 +38,11 @@ data class EmulatorConfiguration(
          * melonDS behaviour; higher values trade accuracy for speed.
          */
         val cpuSyncCycles: Int = CPU_SYNC_ACCURATE,
+        /**
+         * IPv4 address of a custom WFC server (for example, a self-hosted WiiLink WFC server reached through
+         * ZeroTier). Empty to use the regular internet.
+         */
+        val customWfcServer: String = "",
 ) {
     companion object {
         const val FRAME_SKIP_AUTO = -1

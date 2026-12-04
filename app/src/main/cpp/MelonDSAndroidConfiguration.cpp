@@ -35,6 +35,7 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     jboolean syncRtcOnResume = env->GetBooleanField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "syncRtcOnResume", "Z"));
     jint frameSkip = env->GetIntField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "frameSkip", "I"));
     jint cpuSyncCycles = env->GetIntField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "cpuSyncCycles", "I"));
+    jstring customWfcServerString = (jstring) env->GetObjectField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "customWfcServer", "Ljava/lang/String;"));
     jobject consoleTypeEnum = env->GetObjectField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "consoleType", "Lme/magnum/melonds/domain/model/ConsoleType;"));
     jint consoleType = env->GetIntField(consoleTypeEnum, env->GetFieldID(consoleTypeEnumClass, "consoleType", "I"));
     jboolean soundEnabled = env->GetBooleanField(emulatorConfiguration, env->GetFieldID(emulatorConfigurationClass, "soundEnabled", "Z"));
@@ -82,6 +83,17 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     finalEmulatorConfiguration.syncRtcOnResume = syncRtcOnResume;
     finalEmulatorConfiguration.frameSkip = frameSkip;
     finalEmulatorConfiguration.cpuSyncCycles = cpuSyncCycles;
+    finalEmulatorConfiguration.customWfcServer[0] = '\0';
+    if (customWfcServerString)
+    {
+        const char* customWfcServer = env->GetStringUTFChars(customWfcServerString, nullptr);
+        if (customWfcServer)
+        {
+            strncpy(finalEmulatorConfiguration.customWfcServer, customWfcServer, sizeof(finalEmulatorConfiguration.customWfcServer) - 1);
+            finalEmulatorConfiguration.customWfcServer[sizeof(finalEmulatorConfiguration.customWfcServer) - 1] = '\0';
+            env->ReleaseStringUTFChars(customWfcServerString, customWfcServer);
+        }
+    }
     finalEmulatorConfiguration.consoleType = consoleType;
     finalEmulatorConfiguration.audioSettings = MelonDSAndroid::AudioSettings {
         .soundEnabled = (bool) soundEnabled,

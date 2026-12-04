@@ -31,6 +31,15 @@
             android:entryValues="@array/cpu_sync_values"
             android:defaultValue="64"/>
 
+    <EditTextPreference
+            android:key="custom_wfc_server"
+            android:title="@string/custom_wfc_server"
+            android:dialogMessage="@string/custom_wfc_server_summary"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false"
+            android:inputType="phone"
+            android:defaultValue="" />
+
     <SwitchPreference
             android:key="sync_rtc_on_resume"
             android:title="@string/sync_rtc_on_resume"

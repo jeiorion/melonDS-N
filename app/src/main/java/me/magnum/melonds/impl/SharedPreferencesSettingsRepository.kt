@@ -172,7 +172,8 @@ class SharedPreferencesSettingsRepository(
             firmwareConfiguration = getFirmwareConfiguration(),
             rendererConfiguration = renderConfigurationFlow.first(),
             frameSkip = getFrameSkip(),
-            cpuSyncCycles = getCpuSyncCycles()
+            cpuSyncCycles = getCpuSyncCycles(),
+            customWfcServer = getCustomWfcServer()
         )
     }
 
@@ -186,6 +187,14 @@ class SharedPreferencesSettingsRepository(
             "auto" -> EmulatorConfiguration.FRAME_SKIP_AUTO
             else -> value?.toIntOrNull()?.coerceIn(0, 3) ?: 0
         }
+    }
+
+    private fun getCustomWfcServer(): String {
+        val value = preferences.getString("custom_wfc_server", null)?.trim().orEmpty()
+        val isIpv4 = value.split('.').let { parts ->
+            parts.size == 4 && parts.all { part -> part.toIntOrNull()?.let { it in 0..255 } == true }
+        }
+        return if (isIpv4) value else ""
     }
 
     private fun getCpuSyncCycles(): Int {

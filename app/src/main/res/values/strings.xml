@@ -658,6 +658,8 @@
     <string name="multiplayer_error_lan_init_failed">Failed to initialize LAN session</string>
     <string name="multiplayer_error_permission_denied">Required permissions not granted</string>
 
+    <string name="custom_wfc_server">Custom WFC server (IP)</string>
+    <string name="custom_wfc_server_summary">IP address of your own WFC server (for example a WiiLink WFC server reached through ZeroTier). Nintendo WFC addresses will point to it and games will log in over HTTP. Leave empty to use the regular internet.</string>
     <string name="cpu_sync">CPU synchronization</string>
     <string-array name="cpu_sync_options">
         <item>Accurate (recommended)</item>

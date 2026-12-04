@@ -79,6 +79,8 @@ typedef struct
     int frameSkip;
     // Maximum cycles between ARM9/ARM7 synchronizations (64 = accurate, higher = faster)
     int cpuSyncCycles;
+    // IPv4 address of a custom WFC server (e.g. a self-hosted WiiLink WFC server over ZeroTier). Empty = disabled
+    char customWfcServer[64];
     int consoleType;
     AudioSettings audioSettings;
     int rewindEnabled;
