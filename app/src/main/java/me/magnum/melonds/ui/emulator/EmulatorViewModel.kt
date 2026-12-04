@@ -38,6 +38,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.MelonEmulator
+import me.magnum.melonds.MelonLan
 import me.magnum.melonds.common.romprocessors.RomFileProcessorFactory
 import me.magnum.melonds.common.runtime.ScreenshotFrameBufferProvider
 import me.magnum.melonds.domain.model.Cheat
@@ -453,6 +454,7 @@ class EmulatorViewModel @Inject constructor(
                         }
                     }
                     RomPauseMenuOption.VIEW_ACHIEVEMENTS -> _uiEvent.tryEmit(EmulatorUiEvent.ShowAchievementList)
+                    RomPauseMenuOption.LAN_MULTIPLAYER -> _uiEvent.tryEmit(EmulatorUiEvent.ShowLanMultiplayerDialog)
                     RomPauseMenuOption.RESET -> resetEmulator()
                     RomPauseMenuOption.EXIT -> exitEmulator(force = false)
                 }
@@ -460,6 +462,7 @@ class EmulatorViewModel @Inject constructor(
             is FirmwarePauseMenuOption -> {
                 when (option) {
                     FirmwarePauseMenuOption.SETTINGS -> _uiEvent.tryEmit(EmulatorUiEvent.OpenScreen.SettingsScreen)
+                    FirmwarePauseMenuOption.LAN_MULTIPLAYER -> _uiEvent.tryEmit(EmulatorUiEvent.ShowLanMultiplayerDialog)
                     FirmwarePauseMenuOption.RESET -> resetEmulator()
                     FirmwarePauseMenuOption.EXIT -> {
                         emulatorManager.stopEmulator()
@@ -471,6 +474,11 @@ class EmulatorViewModel @Inject constructor(
     }
 
     fun onOpenRewind() {
+        if (MelonLan.isSessionActive()) {
+            _toastEvent.tryEmit(ToastEvent.NotAvailableDuringLanSession)
+            return
+        }
+
         if (!settingsRepository.isRewindEnabled()) {
             _toastEvent.tryEmit(ToastEvent.RewindNotEnabled)
             return
@@ -543,6 +551,11 @@ class EmulatorViewModel @Inject constructor(
     }
 
     fun doQuickLoad() {
+        if (MelonLan.isSessionActive()) {
+            _toastEvent.tryEmit(ToastEvent.NotAvailableDuringLanSession)
+            return
+        }
+
         val currentState = _emulatorState.value
         when (currentState) {
             is EmulatorState.RunningRom -> {
@@ -996,8 +1009,9 @@ class EmulatorViewModel @Inject constructor(
 
     private fun filterRomPauseMenuOption(option: RomPauseMenuOption): Boolean {
         return when (option) {
-            RomPauseMenuOption.REWIND -> settingsRepository.isRewindEnabled() && emulatorSession.areSaveStateLoadsAllowed()
-            RomPauseMenuOption.LOAD_STATE -> emulatorSession.areSaveStateLoadsAllowed()
+            // Loading states (or rewinding) would desync the emulated DS from the other players in a LAN session
+            RomPauseMenuOption.REWIND -> settingsRepository.isRewindEnabled() && emulatorSession.areSaveStateLoadsAllowed() && !MelonLan.isSessionActive()
+            RomPauseMenuOption.LOAD_STATE -> emulatorSession.areSaveStateLoadsAllowed() && !MelonLan.isSessionActive()
             RomPauseMenuOption.CHEATS -> emulatorSession.areCheatsEnabled()
             RomPauseMenuOption.VIEW_ACHIEVEMENTS -> emulatorSession.areRetroAchievementsEnabled()
             else -> true

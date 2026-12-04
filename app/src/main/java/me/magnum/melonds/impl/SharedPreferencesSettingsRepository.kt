@@ -171,12 +171,26 @@ class SharedPreferencesSettingsRepository(
             micSource = getMicSource(),
             firmwareConfiguration = getFirmwareConfiguration(),
             rendererConfiguration = renderConfigurationFlow.first(),
+            frameSkip = getFrameSkip(),
+            cpuSyncCycles = getCpuSyncCycles()
         )
     }
 
     override fun getTheme(): Theme {
         val themePreference = preferences.getString("theme", "light")!!
         return Theme.valueOf(themePreference.uppercase())
+    }
+
+    private fun getFrameSkip(): Int {
+        return when (val value = preferences.getString("frame_skip", "auto")) {
+            "auto" -> EmulatorConfiguration.FRAME_SKIP_AUTO
+            else -> value?.toIntOrNull()?.coerceIn(0, 3) ?: 0
+        }
+    }
+
+    private fun getCpuSyncCycles(): Int {
+        val value = preferences.getString("cpu_sync_cycles", null)?.toIntOrNull()
+        return value?.coerceIn(16, 4096) ?: EmulatorConfiguration.CPU_SYNC_ACCURATE
     }
 
     override fun getFastForwardSpeedMultiplier(): Float {

@@ -27,5 +27,20 @@ data class EmulatorConfiguration(
         val audioLatency: AudioLatency,
         val micSource: MicSource,
         val firmwareConfiguration: FirmwareConfiguration,
-        val rendererConfiguration: RendererConfiguration
-)
+        val rendererConfiguration: RendererConfiguration,
+        /**
+         * Frameskip: [FRAME_SKIP_AUTO] skips frames only when emulation falls behind, 0 disables it, and 1-3 always skip
+         * that many frames after each drawn frame. Only applies to the software renderer.
+         */
+        val frameSkip: Int = 0,
+        /**
+         * Maximum number of cycles the two DS CPUs run before being synchronized. [CPU_SYNC_ACCURATE] is the original
+         * melonDS behaviour; higher values trade accuracy for speed.
+         */
+        val cpuSyncCycles: Int = CPU_SYNC_ACCURATE,
+) {
+    companion object {
+        const val FRAME_SKIP_AUTO = -1
+        const val CPU_SYNC_ACCURATE = 64
+    }
+}

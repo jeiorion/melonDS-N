@@ -22,6 +22,15 @@
             app:iconSpaceReserved="false"
             android:defaultValue="true" />
 
+    <ListPreference
+            android:key="cpu_sync_cycles"
+            android:title="@string/cpu_sync"
+            android:summary="%s"
+            app:iconSpaceReserved="false"
+            android:entries="@array/cpu_sync_options"
+            android:entryValues="@array/cpu_sync_values"
+            android:defaultValue="64"/>
+
     <SwitchPreference
             android:key="sync_rtc_on_resume"
             android:title="@string/sync_rtc_on_resume"

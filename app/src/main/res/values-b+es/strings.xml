@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">melonDS</string>
+    <string name="app_name">melonDS LAN</string>
     
     <string name="ok">Ok</string>
     <string name="yes">Sí</string>
@@ -465,4 +465,54 @@
         <item>Ajustar a la parte inferior</item>
         <item>Ajustar a la derecha</item>
     </string-array>
+
+    <string name="cpu_sync">Sincronización de CPU</string>
+    <string-array name="cpu_sync_options">
+        <item>Precisa (recomendada)</item>
+        <item>Rápida (algunos juegos pueden fallar)</item>
+        <item>Muy rápida (experimental)</item>
+    </string-array>
+    <string name="frame_skip">Salto de cuadros (frameskip)</string>
+    <string-array name="frame_skip_options">
+        <item>Desactivado</item>
+        <item>Automático (solo cuando el juego se alenta)</item>
+        <item>1 (dibuja 1 de cada 2 cuadros)</item>
+        <item>2 (dibuja 1 de cada 3 cuadros)</item>
+        <item>3 (dibuja 1 de cada 4 cuadros)</item>
+    </string-array>
+    <!-- Multijugador LAN -->
+    <string name="lan_multiplayer">Multijugador LAN</string>
+    <string name="lan_player_name">Nombre del jugador</string>
+    <string name="lan_join_section">Dirección del anfitrión (para unirte)</string>
+    <string name="lan_host_address">p. ej. 10.147.17.5</string>
+    <string name="lan_host_num_players">Máximo de jugadores (para crear partida)</string>
+    <string name="lan_setup_info">Todos deben estar en la misma red (Wi-Fi, o una red virtual como ZeroTier) y conectarse antes de entrar al modo inalámbrico del juego. Compatible con melonDS para PC (modo LAN, puerto UDP 7064).\n\nTus direcciones: %1$s</string>
+    <string name="lan_host_game">Crear partida</string>
+    <string name="lan_join_game">Unirse</string>
+    <string name="lan_starting_host">Iniciando sesión…</string>
+    <string name="lan_connecting">Conectando…</string>
+    <string name="lan_error_empty_player_name">Escribe un nombre de jugador</string>
+    <string name="lan_error_empty_host_address">Escribe la dirección del anfitrión</string>
+    <string name="lan_error_host">No se pudo iniciar la sesión. Verifica que el puerto UDP 7064 no esté en uso.</string>
+    <string name="lan_error_connect">No se pudo conectar a %1$s. Revisa la dirección, que el anfitrión ya haya creado la partida y que ambos dispositivos estén en la misma red.</string>
+    <string name="lan_session_host">Sesión LAN (anfitrión)</string>
+    <string name="lan_session_client">Sesión LAN (cliente)</string>
+    <string name="lan_session_ended">La sesión terminó.</string>
+    <string name="lan_players_count">Jugadores: %1$d/%2$d</string>
+    <string name="lan_your_addresses">Tus direcciones: %1$s</string>
+    <string name="lan_status_host">Anfitrión</string>
+    <string name="lan_status_client">Conectado</string>
+    <string name="lan_status_connecting">Conectando</string>
+    <string name="lan_status_disconnected">Desconectado</string>
+    <string name="lan_player_you">tú</string>
+    <string name="lan_leave_session">Salir de la sesión</string>
+    <string name="lan_leave_session_confirm">¿Salir de la sesión LAN? Los demás jugadores perderán la conexión contigo.</string>
+    <string name="lan_latency_tolerance">Tolerancia a la latencia</string>
+    <string name="lan_latency_tolerance_short">Tolerancia</string>
+    <string name="lan_latency_tolerance_normal">Normal (como melonDS de PC)</string>
+    <string name="lan_latency_tolerance_high">Alta (recomendada en celulares)</string>
+    <string name="lan_latency_tolerance_very_high">Muy alta (Wi-Fi inestable o celulares lentos)</string>
+    <string name="lan_current_latency_tolerance">Tolerancia a la latencia: %1$s</string>
+    <string name="lan_ping_hint">Si los juegos se ven pero no logran conectarse, sube la tolerancia. El ping debería quedar por debajo de ~20 ms, y los dos equipos deberían correr a 60 FPS.</string>
+    <string name="lan_not_available_during_session">No disponible durante una sesión LAN</string>
 </resources>

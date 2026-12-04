@@ -35,6 +35,8 @@
 #include "MelonInstance.h"
 #include "MelonLog.h"
 #include "net/MPInterface.h"
+#include "LanSupport.h"
+#include "CpuAffinity.h"
 
 using namespace melonDS;
 
@@ -61,6 +63,8 @@ namespace Platform
     void* ThreadEntry(void* data)
     {
         AndroidThread* thread = (AndroidThread*)data;
+        // Threads created by the core (e.g. the 3D render thread) are performance critical
+        CpuAffinity::pinCurrentThreadToFastCores();
         thread->Func();
         return nullptr;
     }
@@ -504,12 +508,14 @@ namespace Platform
     void MP_Begin(void* userdata)
     {
         auto emulatorInstance = (MelonDSAndroid::MelonInstance*) userdata;
+        LanSupport::onWifiPowerChanged(true, emulatorInstance->getInstanceId());
         MPInterface::Get().Begin(emulatorInstance->getInstanceId());
     }
 
     void MP_End(void* userdata)
     {
         auto emulatorInstance = (MelonDSAndroid::MelonInstance*) userdata;
+        LanSupport::onWifiPowerChanged(false, emulatorInstance->getInstanceId());
         MPInterface::Get().End(emulatorInstance->getInstanceId());
     }
 

@@ -41,6 +41,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         softwareRendererPreferences.apply {
             add(findPreference("enable_threaded_rendering")!!)
+            add(findPreference("frame_skip")!!)
         }
 
         openGlRendererPreferences.apply {

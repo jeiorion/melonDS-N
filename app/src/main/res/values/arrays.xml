@@ -46,6 +46,20 @@
         <item>8</item>
     </string-array>
 
+    <string-array name="cpu_sync_values">
+        <item>64</item>
+        <item>256</item>
+        <item>1024</item>
+    </string-array>
+
+    <string-array name="frame_skip_values">
+        <item>0</item>
+        <item>auto</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
     <string-array name="video_filtering_values">
         <item>none</item>
         <item>linear</item>

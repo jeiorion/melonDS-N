@@ -19,6 +19,8 @@
 #include "MelonDSAndroidConfiguration.h"
 #include "MelonDSAndroidCameraHandler.h"
 #include "RetroAchievementsMapper.h"
+#include "LanSupport.h"
+#include "CpuAffinity.h"
 #include "performancehint/ThreadSafePerformanceHintSession.h"
 #include "performancehint/PerformanceHintManagerFactory.h"
 
@@ -250,6 +252,13 @@ Java_me_magnum_melonds_MelonEmulator_startEmulation(JNIEnv* env, jobject thiz)
 
     pthread_mutex_init(&emuThreadMutex, NULL);
     pthread_cond_init(&emuThreadCond, NULL);
+    LanSupport::setWakeEmulatorThreadCallback([]() {
+        pthread_mutex_lock(&emuThreadMutex);
+        pthread_cond_broadcast(&emuThreadCond);
+        pthread_mutex_unlock(&emuThreadMutex);
+    });
+    // Mark the thread as running before it starts so that LAN commands submitted right away are queued for it
+    LanSupport::onEmulatorThreadStarted();
     pthread_create(&emuThread, NULL, emulate, NULL);
     pthread_setname_np(emuThread, "EmulatorThread");
 
@@ -617,6 +626,7 @@ void* emulate(void*)
     double lastMeasureFpsTick = startTick;
     double frameLimitError = 0.0;
 
+    CpuAffinity::pinCurrentThreadToFastCores();
     MelonDSAndroid::start();
 
     auto manager = PerformanceHintManagerFactory::create(jniEnvHandler);
@@ -631,7 +641,32 @@ void* emulate(void*)
         if (paused) {
             isThreadReallyPaused = true;
             while (paused && !stop)
-                pthread_cond_wait(&emuThreadCond, &emuThreadMutex);
+            {
+                if (LanSupport::needsTicking())
+                {
+                    // Keep the LAN session alive (and run LAN commands) while paused, so that players can join from
+                    // the pause menu and other players are not disconnected
+                    pthread_mutex_unlock(&emuThreadMutex);
+                    LanSupport::tick();
+                    pthread_mutex_lock(&emuThreadMutex);
+                    if (!paused || stop)
+                        break;
+
+                    timespec wakeTime;
+                    clock_gettime(CLOCK_REALTIME, &wakeTime);
+                    wakeTime.tv_nsec += 16 * 1000000;
+                    if (wakeTime.tv_nsec >= 1000000000)
+                    {
+                        wakeTime.tv_sec++;
+                        wakeTime.tv_nsec -= 1000000000;
+                    }
+                    pthread_cond_timedwait(&emuThreadCond, &emuThreadMutex, &wakeTime);
+                }
+                else
+                {
+                    pthread_cond_wait(&emuThreadCond, &emuThreadMutex);
+                }
+            }
 
             frameLimitError = 0;
             lastTick = getCurrentMillis();
@@ -702,6 +737,7 @@ void* emulate(void*)
         performanceHintSession = nullptr;
     }
 
+    LanSupport::onEmulatorThreadStopped();
     MelonDSAndroid::stop();
     pthread_exit(NULL);
 }

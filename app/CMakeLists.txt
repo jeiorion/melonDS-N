@@ -30,16 +30,19 @@ add_library(
 
         ${ANDROID-CPP}/AndroidMelonEventMessenger.cpp
         ${ANDROID-CPP}/CartLoader.cpp
+        ${ANDROID-CPP}/CpuAffinity.cpp
         ${ANDROID-CPP}/DSiSupport.cpp
         ${ANDROID-CPP}/EmulatorArgsBuilder.cpp
         ${ANDROID-CPP}/EmulatorMessageQueueJNI.cpp
         ${ANDROID-CPP}/JniEnvHandler.cpp
+        ${ANDROID-CPP}/LanSupport.cpp
         ${ANDROID-CPP}/MelonDS.cpp
         ${ANDROID-CPP}/MelonDSAndroidCameraHandler.cpp
         ${ANDROID-CPP}/MelonDSAndroidConfiguration.cpp
         ${ANDROID-CPP}/MelonDSAndroidInterface.cpp
         ${ANDROID-CPP}/MelonDSAndroidJNI.cpp
         ${ANDROID-CPP}/MelonDSAudio.cpp
+        ${ANDROID-CPP}/MelonDSLanJNI.cpp
         ${ANDROID-CPP}/MelonDSNandJNI.cpp
         ${ANDROID-CPP}/MelonInstance.cpp
         ${ANDROID-CPP}/MicInputOboeCallback.cpp

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <ctime>
 #include <chrono>
 #include <EGL/egl.h>
@@ -54,6 +55,8 @@ MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfigurati
     {
         nds = new NDS(std::move(*args), this);
     }
+
+    nds->SetMaxIterationCycles(configuration->cpuSyncCycles);
 
     if (configuration->userInternalFirmwareAndBios)
     {
@@ -356,10 +359,19 @@ u32 MelonInstance::runFrame()
         nds->GPU.GetRenderer3D().SetOutputTexture(backBuffer, renderFrame->frameTexture);
     }
 
+    updateFrameSkip();
     u32 nLines = nds->RunFrame();
     retroAchievementsManager->FrameUpdate();
 
-    if (!isRendererAccelerated)
+    // A skipped frame was not drawn: there is nothing new to upload or present (the previous image stays on screen)
+    bool isFrameSkipped = nds->GPU.IsFrameSkipped();
+    frameSkipRunLength = isFrameSkipped ? frameSkipRunLength + 1 : 0;
+
+    if (isFrameSkipped)
+    {
+        // Nothing to do
+    }
+    else if (!isRendererAccelerated)
     {
         int frontbuf = nds->GPU.FrontBuffer;
         if (nds->GPU.Framebuffer[frontbuf][0] && nds->GPU.Framebuffer[frontbuf][1])
@@ -376,7 +388,7 @@ u32 MelonInstance::runFrame()
     }
 
     bool isSleeping = nds->CPUStop & CPUStop_Sleep;
-    if (!isSleeping) [[likely]]
+    if (!isSleeping && !isFrameSkipped) [[likely]]
     {
         renderFrame->renderFence = eglCreateSyncKHR(currentDisplay, EGL_SYNC_FENCE_KHR, nullptr);
         glFlush();
@@ -400,6 +412,14 @@ u32 MelonInstance::runFrame()
     bool needsRewindCapture = rewindManager.ShouldCaptureState(frame);
     bool needsScreenshot = screenshotRenderer->isScreenshotPending();
 
+    // The render frame of a skipped frame holds no image: postpone screenshots to the next drawn frame and skip
+    // rewind captures (they need the screenshot)
+    if (isFrameSkipped)
+    {
+        needsRewindCapture = false;
+        needsScreenshot = false;
+    }
+
     if (needsRewindCapture || needsScreenshot) [[unlikely]]
         screenshotRenderer->renderScreenshot(&nds->GPU, currentRenderer, renderFrame);
 
@@ -410,6 +430,46 @@ u32 MelonInstance::runFrame()
     }
 
     return nLines;
+}
+
+// Decides whether the frame AFTER the one about to run is skipped (the core latches the request while running this
+// frame, see GPU::SetFrameSkipRequested()). Fixed modes draw one frame and then skip N. The automatic mode tracks how
+// far behind real time emulation is (the frame limiter keeps the time between frames at ~16.7ms when emulation keeps
+// up) and only skips when it falls behind, at most kMaxAutoFrameSkip frames in a row.
+void MelonInstance::updateFrameSkip()
+{
+    static constexpr double kFrameMs = 1000.0 / 59.8261;
+    static constexpr int kMaxAutoFrameSkip = 3;
+
+    int mode = currentRenderer == Renderer::Software ? currentConfiguration->frameSkip : 0;
+
+    auto now = std::chrono::steady_clock::now();
+    if (hasLastFrameStart)
+    {
+        double elapsedMs = std::chrono::duration<double, std::milli>(now - lastFrameStart).count();
+        // Long gaps come from pauses, not from slow emulation
+        if (elapsedMs < 250.0)
+            frameSkipDebtMs = std::clamp(frameSkipDebtMs + elapsedMs - kFrameMs, 0.0, kFrameMs * 4);
+        else
+            frameSkipDebtMs = 0;
+    }
+    lastFrameStart = now;
+    hasLastFrameStart = true;
+
+    bool request = false;
+    if (mode != 0)
+    {
+        // Frames skipped in a row once the frame about to run finishes (it is skipped if it was requested last time)
+        int runLengthAfterThisFrame = lastFrameSkipRequested ? frameSkipRunLength + 1 : 0;
+
+        if (mode > 0)
+            request = runLengthAfterThisFrame < mode;
+        else
+            request = frameSkipDebtMs > kFrameMs * 0.5 && runLengthAfterThisFrame < kMaxAutoFrameSkip;
+    }
+
+    nds->GPU.SetFrameSkipRequested(request);
+    lastFrameSkipRequested = request;
 }
 
 void MelonInstance::stop()
@@ -531,6 +591,7 @@ void MelonInstance::updateConfiguration(std::shared_ptr<EmulatorConfiguration> n
     {
         nds->SPU.SetInterpolation(static_cast<AudioInterpolation>(newConfiguration->audioSettings.audioInterpolation));
         nds->SPU.SetDegrade10Bit(static_cast<AudioBitDepth>(newConfiguration->audioSettings.audioBitrate));
+        nds->SetMaxIterationCycles(newConfiguration->cpuSyncCycles);
     }
 
     rewindManager.UpdateRewindSettings(newConfiguration->rewindEnabled, newConfiguration->rewindLengthSeconds, newConfiguration->rewindCaptureSpacingSeconds);

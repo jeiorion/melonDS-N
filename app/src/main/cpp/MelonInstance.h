@@ -2,6 +2,7 @@
 #define MELONINSTANCE_H
 
 #include <atomic>
+#include <chrono>
 #include <string>
 #include "Args.h"
 #include "Configuration.h"
@@ -101,6 +102,15 @@ private:
     Renderer currentRenderer;
     bool isRenderConfigurationDirty;
     int frame;
+
+    // Frameskip state (see updateFrameSkip())
+    int frameSkipRunLength = 0;
+    bool lastFrameSkipRequested = false;
+    double frameSkipDebtMs = 0;
+    bool hasLastFrameStart = false;
+    std::chrono::steady_clock::time_point lastFrameStart;
+
+    void updateFrameSkip();
 };
 
 }

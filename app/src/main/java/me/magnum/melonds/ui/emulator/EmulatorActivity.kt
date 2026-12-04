@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import me.magnum.melonds.MelonEmulator
+import me.magnum.melonds.MelonLan
 import me.magnum.melonds.R
 import me.magnum.melonds.common.PermissionHandler
 import me.magnum.melonds.databinding.ActivityEmulatorBinding
@@ -104,6 +105,8 @@ import me.magnum.melonds.ui.emulator.ui.AchievementUpdatesUi
 import me.magnum.melonds.ui.emulator.ui.PendingSubmissionsDialog
 import me.magnum.melonds.ui.emulator.ui.RewindWindowUi
 import me.magnum.melonds.ui.layouteditor.model.LayoutTarget
+import me.magnum.melonds.ui.emulator.lan.LanMultiplayerDialog
+import me.magnum.melonds.ui.emulator.lan.LanWifiLock
 import me.magnum.melonds.ui.settings.SettingsActivity
 import me.magnum.melonds.ui.theme.MelonTheme
 import java.text.SimpleDateFormat
@@ -211,6 +214,11 @@ class EmulatorActivity : AppCompatActivity() {
         }
 
         override fun onFastForwardPressed() {
+            // Fast-forward would make the other players in a LAN session wait (or time out)
+            if (!fastForwardEnabled && MelonLan.isSessionActive()) {
+                Toast.makeText(this@EmulatorActivity, R.string.lan_not_available_during_session, Toast.LENGTH_SHORT).show()
+                return
+            }
             fastForwardEnabled = !fastForwardEnabled
             binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
             presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
@@ -271,6 +279,7 @@ class EmulatorActivity : AppCompatActivity() {
     private val showAchievementList = mutableStateOf(false)
     private val showPendingSubmissionsDialog = mutableStateOf(false)
 
+    private val lanWifiLock by lazy { LanWifiLock(this) }
     private val activeOverlays = EmulatorOverlayTracker(
         onOverlaysCleared = {
             disableScreenTimeOut()
@@ -482,6 +491,7 @@ class EmulatorActivity : AppCompatActivity() {
                         ToastEvent.CannotSwitchRetroAchievementsMode -> R.string.retro_achievements_relaunch_to_apply_settings to Toast.LENGTH_LONG
                         ToastEvent.GbaModeNotSupported -> R.string.emulator_stop_gba_mode_unsupported to Toast.LENGTH_SHORT
                         ToastEvent.InternalError -> R.string.emulator_stop_internal_error to Toast.LENGTH_LONG
+                        ToastEvent.NotAvailableDuringLanSession -> R.string.lan_not_available_during_session to Toast.LENGTH_SHORT
                     }
 
                     Toast.makeText(this@EmulatorActivity, message, duration).show()
@@ -521,6 +531,7 @@ class EmulatorActivity : AppCompatActivity() {
                             activeOverlays.addActiveOverlay(EmulatorOverlay.ACHIEVEMENTS_DIALOG)
                             showAchievementList.value = true
                         }
+                        EmulatorUiEvent.ShowLanMultiplayerDialog -> showLanMultiplayerDialog()
                         EmulatorUiEvent.ShowPendingSubmissionsDialog -> {
                             activeOverlays.addActiveOverlay(EmulatorOverlay.PENDING_SUBMISSION_CONFIRM_EXIT)
                             showPendingSubmissionsDialog.value = true
@@ -721,6 +732,7 @@ class EmulatorActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        lanWifiLock.update()
         choreographerFrameRenderer.startRendering()
         emulatorMotionManager.resume()
 
@@ -876,6 +888,20 @@ class EmulatorActivity : AppCompatActivity() {
                     viewModel.resumeEmulator()
                 }
                 .show()
+    }
+
+    private fun showLanMultiplayerDialog() {
+        // Fast-forward cannot be used in a LAN session
+        if (frontendInputHandler.fastForwardEnabled) {
+            frontendInputHandler.onFastForwardPressed()
+        }
+
+        activeOverlays.addActiveOverlay(EmulatorOverlay.LAN_MULTIPLAYER_DIALOG)
+        LanMultiplayerDialog(this, lifecycleScope) {
+            activeOverlays.removeActiveOverlay(EmulatorOverlay.LAN_MULTIPLAYER_DIALOG)
+            lanWifiLock.update()
+            viewModel.resumeEmulator()
+        }.show()
     }
 
     private fun disableScreenTimeOut() {
@@ -1040,6 +1066,7 @@ class EmulatorActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        lanWifiLock.release()
         super.onDestroy()
         emulatorMotionManager.stop()
         frameRenderCoordinator.stop()

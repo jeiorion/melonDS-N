@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">melonDS</string>
+    <string name="app_name">melonDS LAN</string>
 
     <string name="ok">OK</string>
     <string name="yes">Yes</string>
@@ -657,4 +657,54 @@
     <string name="multiplayer_error_discovery_failed">Discovery failed</string>
     <string name="multiplayer_error_lan_init_failed">Failed to initialize LAN session</string>
     <string name="multiplayer_error_permission_denied">Required permissions not granted</string>
+
+    <string name="cpu_sync">CPU synchronization</string>
+    <string-array name="cpu_sync_options">
+        <item>Accurate (recommended)</item>
+        <item>Fast (some games may break)</item>
+        <item>Very fast (experimental)</item>
+    </string-array>
+    <string name="frame_skip">Frameskip</string>
+    <string-array name="frame_skip_options">
+        <item>Off</item>
+        <item>Automatic (only when the game slows down)</item>
+        <item>1 (draw 1 of every 2 frames)</item>
+        <item>2 (draw 1 of every 3 frames)</item>
+        <item>3 (draw 1 of every 4 frames)</item>
+    </string-array>
+    <!-- LAN multiplayer -->
+    <string name="lan_multiplayer">LAN multiplayer</string>
+    <string name="lan_player_name">Player name</string>
+    <string name="lan_join_section">Host address (to join a game)</string>
+    <string name="lan_host_address">e.g. 10.147.17.5</string>
+    <string name="lan_host_num_players">Max players (to host a game)</string>
+    <string name="lan_setup_info">Everyone must be on the same network (Wi-Fi, or a virtual network such as ZeroTier) and connect before entering the game\'s wireless mode. Compatible with melonDS for PC (LAN mode, UDP port 7064).\n\nYour addresses: %1$s</string>
+    <string name="lan_host_game">Host</string>
+    <string name="lan_join_game">Join</string>
+    <string name="lan_starting_host">Starting session…</string>
+    <string name="lan_connecting">Connecting…</string>
+    <string name="lan_error_empty_player_name">Enter a player name</string>
+    <string name="lan_error_empty_host_address">Enter the host address</string>
+    <string name="lan_error_host">Could not start the session. Make sure UDP port 7064 is not in use.</string>
+    <string name="lan_error_connect">Could not connect to %1$s. Check the address, that the host has started the session, and that both devices are on the same network.</string>
+    <string name="lan_session_host">LAN session (host)</string>
+    <string name="lan_session_client">LAN session (client)</string>
+    <string name="lan_session_ended">The session has ended.</string>
+    <string name="lan_players_count">Players: %1$d/%2$d</string>
+    <string name="lan_your_addresses">Your addresses: %1$s</string>
+    <string name="lan_status_host">Host</string>
+    <string name="lan_status_client">Connected</string>
+    <string name="lan_status_connecting">Connecting</string>
+    <string name="lan_status_disconnected">Disconnected</string>
+    <string name="lan_player_you">you</string>
+    <string name="lan_leave_session">Leave session</string>
+    <string name="lan_leave_session_confirm">Leave the LAN session? Other players will be disconnected from you.</string>
+    <string name="lan_latency_tolerance">Latency tolerance</string>
+    <string name="lan_latency_tolerance_short">Tolerance</string>
+    <string name="lan_latency_tolerance_normal">Normal (like melonDS for PC)</string>
+    <string name="lan_latency_tolerance_high">High (recommended for phones)</string>
+    <string name="lan_latency_tolerance_very_high">Very high (unstable Wi-Fi or slow phones)</string>
+    <string name="lan_current_latency_tolerance">Latency tolerance: %1$s</string>
+    <string name="lan_ping_hint">If the games see each other but cannot connect, raise the tolerance. Ping should stay below ~20 ms, and both devices should run at 60 FPS.</string>
+    <string name="lan_not_available_during_session">Not available during a LAN session</string>
 </resources>

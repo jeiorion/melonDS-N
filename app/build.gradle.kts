@@ -11,6 +11,9 @@ plugins {
     alias(libs.plugins.room)
 }
 
+val melondsAbis = (project.findProperty("melondsAbis") as String?)?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+val melondsNativeJobs = (project.findProperty("melondsNativeJobs") as String?)?.toIntOrNull()
+
 android {
     signingConfigs {
         create("release") {
@@ -29,18 +32,24 @@ android {
     compileSdk = AppConfig.compileSdkVersion
     ndkVersion = AppConfig.ndkVersion
     defaultConfig {
-        applicationId = "me.magnum.melonds"
+        // LAN multiplayer fork: different package so it installs alongside the official melonDS
+        applicationId = "me.magnum.melonds.lan"
         minSdk = AppConfig.minSdkVersion
         targetSdk = AppConfig.targetSdkVersion
         versionCode = AppConfig.versionCode
         versionName = AppConfig.versionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
-            abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
+            // -PmelondsAbis=arm64-v8a builds only the given ABIs (comma separated) without marking the APK as test-only
+            abiFilters.addAll(melondsAbis ?: listOf("arm64-v8a", "x86_64"))
         }
         externalNativeBuild {
             cmake {
                 cppFlags("-std=c++17 -Wno-write-strings")
+                // -PmelondsNativeJobs=2 limits parallel native compile jobs (for machines with little RAM)
+                melondsNativeJobs?.let {
+                    arguments("-DCMAKE_JOB_POOLS=compile=$it;link=1", "-DCMAKE_JOB_POOL_COMPILE=compile", "-DCMAKE_JOB_POOL_LINK=link")
+                }
             }
         }
     }
@@ -56,7 +65,19 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
         getByName("debug") {
-            applicationIdSuffix = ".dev"
+        }
+        // Optimized build to test and share without a release keystore: same as release (R8, non-debuggable,
+        // optimized native code) but signed with the debug key, so it updates over debug installs
+        create("optimized") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            externalNativeBuild {
+                cmake {
+                    // -O3 instead of the default RelWithDebInfo (-O2)
+                    arguments("-DCMAKE_BUILD_TYPE=Release")
+                }
+            }
         }
     }
 
@@ -72,7 +93,7 @@ android {
             versionNameSuffix = " GH"
             ndk {
                 // Add 32 bit support only on GitHub releases
-                abiFilters.add("armeabi-v7a")
+                if (melondsAbis == null) abiFilters.add("armeabi-v7a")
             }
         }
 

@@ -75,6 +75,10 @@ typedef struct
     bool showBootScreen;
     bool useJit;
     bool syncRtcOnResume;
+    // -1 = automatic, 0 = disabled, 1-3 = frames skipped after each drawn frame
+    int frameSkip;
+    // Maximum cycles between ARM9/ARM7 synchronizations (64 = accurate, higher = faster)
+    int cpuSyncCycles;
     int consoleType;
     AudioSettings audioSettings;
     int rewindEnabled;
