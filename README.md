@@ -5,6 +5,8 @@ DS y DSi. No tiene relación con los autores de [melonDS](https://melonds.kuribo
 Android: todo el mérito del emulador es suyo. melonDS N solo añade algunas mejoras pensadas para celulares modestos
 y para jugar en línea con un servidor propio.
 
+melonDS N se hizo con asistencia de IA.
+
 *Unofficial fork of melonDS for Android, not affiliated with the melonDS authors: performance options for low-end
 phones and support for a self-hosted Nintendo WFC server.*
 
